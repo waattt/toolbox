@@ -65,13 +65,9 @@ class CheckinService
             );
 
             // Auto break.
-            if ($workSettings->isAutoBreakEnabled() && $allowAutoBreak) {
-                $breakStart = $workSettings->getAutoBreakStart($time);
-                $breakEnd = $workSettings->getAutoBreakEnd($time);
-                if ($incompleteRange->getStart() < $breakStart && $time > $breakEnd) {
-                    $workday->finishRange($breakStart);
-                    $workday->addRange(new Workrange(WorkrangeType::WORK, $breakEnd, null));
-                }
+            if ($allowAutoBreak && $workSettings->isAutoBreakBetween($incompleteRange->getStart(), $time)) {
+                $workday->finishRange($workSettings->getAutoBreakStart($time));
+                $workday->addRange(new Workrange(WorkrangeType::WORK, $workSettings->getAutoBreakEnd($time), null));
             }
 
             $workday->finishRange($time);

@@ -23,7 +23,6 @@ mt_srand((int)date('Ymd'));
 $subtitle = $subtitles[mt_rand(0, count($subtitles) - 1)];
 mt_srand();
 
-// TODO: In progress on current day, simulate to give an impression? Will be hard with auto breaking.
 $createBarRanges = function (\Villermen\Toolbox\Work\Workday $workday) use ($profile): array {
     $visibleDayStart = \DateTime::createFromInterface($workday->getDate());
     $visibleDayStart->setTime(7, 0);
@@ -118,6 +117,7 @@ $getObscuredRanges = function (\Villermen\Toolbox\Work\Workday $workday): array 
 };
 
 if ($profile) {
+    $now = new \DateTimeImmutable('now', $profile->getTimezone());
     $currentWorkday = null;
     /** @var array{workdays: \Villermen\Toolbox\Work\Workday[], workSeconds: int, paidSeconds: int}[] $months */
     $months = [];
@@ -138,7 +138,7 @@ if ($profile) {
 
         $workday = $profile->getOrCreateWorkday($day);
         $months[$month]['workdays'][] = $workday;
-        $months[$month]['workSeconds'] += $workday->getTotalDuration();
+        $months[$month]['workSeconds'] += $workday->getTotalDurationAt($now, $profile->getWorkSettings());
         $months[$month]['paidSeconds'] += ($profile->getWorkSettings()->getSchedule()[(int)$day->format('N') - 1] * 3600);
 
         if (!$currentWorkday) {
@@ -234,10 +234,11 @@ if ($profile) {
         </h2>
         <?php foreach ($workdays as $workday): ?>
             <?php $dateValue = (int)$workday->getDate()->format('Ymd'); ?>
+            <?php $duration = $workday->getTotalDurationAt($now, $profile->getWorkSettings()); ?>
             <div>
                 <span class="float-end">
-                    <?php if ($workday->isComplete() && $workday->getTotalDuration() > 0): ?>
-                        <?= sprintf('%sh', round($workday->getTotalDuration() / 3600, 2)); ?>
+                    <?php if ($duration > 0 && ($workday->isComplete() || $workday === $currentWorkday)): ?>
+                        <?= sprintf('%sh', round($duration / 3600, 2)); ?>
                     <?php elseif (!$workday->isComplete()): ?>
                         ???
                     <?php endif; ?>
