@@ -64,6 +64,26 @@ class Workday
         return $duration;
     }
 
+    /**
+     * Total duration as if checked out at the given time. Missed checkouts on other days are not included.
+     */
+    public function getTotalDurationAt(\DateTimeInterface $time, WorkSettings $workSettings): int
+    {
+        $duration = $this->getTotalDuration();
+
+        $start = $this->getIncompleteRange()?->getStart();
+        if (!$start || $start > $time || $start->format('Ymd') !== $time->format('Ymd')) {
+            return $duration;
+        }
+
+        $duration += $time->getTimestamp() - $start->getTimestamp();
+        if ($workSettings->isAutoBreakBetween($start, $time)) {
+            $duration -= $workSettings->getAutoBreakEnd()->getTimestamp() - $workSettings->getAutoBreakStart()->getTimestamp();
+        }
+
+        return $duration;
+    }
+
     public function isComplete(): bool
     {
         return !$this->getIncompleteRange();

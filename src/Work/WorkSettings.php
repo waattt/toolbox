@@ -80,6 +80,15 @@ class WorkSettings
         return $date->modify($this->autoBreakEnd->format('H:i'));
     }
 
+    public function isAutoBreakBetween(\DateTimeInterface $start, \DateTimeInterface $end): bool
+    {
+        return (
+            $this->isAutoBreakEnabled() &&
+            $start < $this->getAutoBreakStart($end) &&
+            $end > $this->getAutoBreakEnd($end)
+        );
+    }
+
     /**
      * @return int[]
      */
