@@ -16,6 +16,7 @@ class Profile
     public function __construct(
         private string $id,
         private ?array $auth,
+        private ?string $mcpTokenHash = null,
     ) {
     }
 
@@ -32,6 +33,16 @@ class Profile
     public function setAuth(array $auth): void
     {
         $this->auth = $auth;
+    }
+
+    public function getMcpTokenHash(): ?string
+    {
+        return $this->mcpTokenHash;
+    }
+
+    public function setMcpTokenHash(?string $mcpTokenHash): void
+    {
+        $this->mcpTokenHash = $mcpTokenHash;
     }
 
     public function getWorkSettings(): WorkSettings

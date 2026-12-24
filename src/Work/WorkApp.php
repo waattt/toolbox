@@ -24,6 +24,13 @@ class WorkApp extends App
         return $workday;
     }
 
+    public function addRange(Profile $profile, \DateTimeInterface $start, \DateTimeInterface $end): Workday
+    {
+        $workday = $this->checkinService->addRange($profile, $start, $end);
+        $this->saveProfile($profile);
+        return $workday;
+    }
+
     public function addFullDay(Profile $profile, \DateTimeInterface $date, WorkrangeType $type): Workday
     {
         $workday = $this->checkinService->addFullDay($profile, $date, $type);

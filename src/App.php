@@ -34,6 +34,34 @@ class App
         return $this->authenticatedProfile;
     }
 
+    /**
+     * The token starts with the profile ID so that the profile can be found without going through all of them.
+     */
+    public function getProfileByMcpToken(string $token): ?Profile
+    {
+        // Only allow word characters because the ID ends up in a file path.
+        if (!preg_match('/^(\w+)\.\w+$/D', $token, $matches)) {
+            return null;
+        }
+
+        $profile = $this->profileService->loadProfile($matches[1]);
+        return (hash_equals((string)$profile->getMcpTokenHash(), hash('sha256', $token)) ? $profile : null);
+    }
+
+    public function createMcpToken(Profile $profile): string
+    {
+        $token = sprintf('%s.%s', $profile->getId(), bin2hex(random_bytes(32)));
+        $profile->setMcpTokenHash(hash('sha256', $token));
+        $this->saveProfile($profile);
+        return $token;
+    }
+
+    public function revokeMcpToken(Profile $profile): void
+    {
+        $profile->setMcpTokenHash(null);
+        $this->saveProfile($profile);
+    }
+
     public function saveProfile(Profile $profile): void
     {
         $this->profileService->saveProfile($profile);
