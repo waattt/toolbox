@@ -5,3 +5,47 @@
 .no-tap-zone {
     max-width: 18em;
 }
+
+.timeline {
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+}
+
+.timeline-range {
+    position: absolute;
+    height: 100%;
+    transition: none;
+}
+
+.timeline-range[data-complete="1"] {
+    cursor: grab;
+}
+
+.timeline-edge {
+    position: absolute;
+    width: 8px;
+    height: 100%;
+    border: solid transparent;
+    border-width: 8px 3px;
+    background: currentColor content-box;
+    cursor: ew-resize;
+}
+
+.timeline-remove {
+    position: absolute;
+    left: calc(50% - 5px);
+    padding: 0;
+    font-size: 10px;
+}
+
+.timeline-range:not(:hover) .timeline-remove:not(:focus) {
+    opacity: 0;
+}
+
+.timeline-cursor {
+    position: absolute;
+    height: 100%;
+    border-left: 1px solid;
+    pointer-events: none;
+}

@@ -31,7 +31,6 @@ $createBarRanges = function (\Villermen\Toolbox\Work\Workday $workday) use ($pro
     $visibleDayEnd->setTime(20, 0);
     $visibleDaySeconds = ($visibleDayEnd->getTimestamp() - $visibleDayStart->getTimestamp());
 
-    $x = 0;
     $barRanges = [];
     foreach ($workday->getRanges() as $range) {
         // Skip fully-invisible ranges.
@@ -54,7 +53,7 @@ $createBarRanges = function (\Villermen\Toolbox\Work\Workday $workday) use ($pro
         } 
         $visibleEnd = min($visibleEnd, $visibleDayEnd);
 
-        $marginLeft = ($visibleStart->getTimestamp() - $visibleDayStart->getTimestamp()) / $visibleDaySeconds * 100.0 - $x;
+        $left = ($visibleStart->getTimestamp() - $visibleDayStart->getTimestamp()) / $visibleDaySeconds * 100.0;
         $width = ($visibleEnd->getTimestamp() - $visibleStart->getTimestamp()) / $visibleDaySeconds * 100.0;
 
         if ($range->getType() === \Villermen\Toolbox\Work\WorkrangeType::WORK) {
@@ -83,12 +82,13 @@ $createBarRanges = function (\Villermen\Toolbox\Work\Workday $workday) use ($pro
                 $range->getStart()->format('H:i'),
                 ($range->getEnd() ? $range->getEnd()->format('H:i') : '???')
             ),
-            'marginLeft' => sprintf('%s%%', $marginLeft),
+            'left' => sprintf('%s%%', $left),
             'width' => sprintf('%s%%', $width),
             'colorClass' => $colorClass,
+            'start' => $range->getStart()->format('H:i'),
+            'end' => ($range->getEnd() ?? $visibleEnd)->format('H:i'),
+            'complete' => (bool)$range->getEnd(),
         ];
-
-        $x += $marginLeft + $width;
     }
 
     return $barRanges;
@@ -244,20 +244,47 @@ if ($profile) {
                 </span>
                 <?= $workday->getDate()->format('l d'); ?>
             </div>
+            <?php $ranges = $workday->getRanges(); ?>
+            <?php $lastRange = (end($ranges) ?: null); ?>
             <div class="d-flex" style="height: 32px;">
-                <div class="progress flex-grow-1 rounded-end-0 h-100">
+                <div
+                    class="timeline progress position-relative flex-grow-1 rounded-end-0 h-100"
+                    data-date="<?= $dateValue; ?>"
+                    data-checkin-label="<?= ($workday->isComplete() ? 'Check in' : 'Check out'); ?>"
+                    data-checkin-after="<?= (($lastRange?->getEnd() ?? $lastRange?->getStart())?->format('H:i') ?? '00:00'); ?>"
+                    data-checkin-until="<?= ($workday === $currentWorkday && $workday->isComplete()
+                        ? (new \DateTimeImmutable('now', $profile->getTimezone()))->format('H:i')
+                        : '23:59'
+                    ); ?>"
+                >
                     <?php foreach ($createBarRanges($workday) as $range): ?>
                         <div
-                            class="progress-bar text-start flex-row justify-content-between align-items-center p-2 rounded gap-3 <?= $range['colorClass']; ?>"
+                            class="timeline-range progress-bar text-start flex-row justify-content-between align-items-center p-2 rounded gap-3 <?= $range['colorClass']; ?>"
                             role="progressbar"
-                            style="margin-left: <?= $range['marginLeft']; ?>; width: <?= $range['width']; ?>;"
+                            style="left: <?= $range['left']; ?>; width: <?= $range['width']; ?>;"
                             data-bs-toggle="tooltip"
                             title="<?= $range['rangeFormatted']; ?>"
+                            data-start="<?= $range['start']; ?>"
+                            data-end="<?= $range['end']; ?>"
+                            data-complete="<?= (int)$range['complete']; ?>"
                         >
                             <span><?= $range['startFormatted']; ?></span>
                             <span><?= $range['endFormatted']; ?></span>
+                            <a
+                                class="timeline-remove btn-close btn-close-white"
+                                href="<?= $app->createUrl('work/form.php', [
+                                    'date' => $dateValue,
+                                    'start' => $range['start'],
+                                    'action' => 'removeRange',
+                                ]); ?>"
+                                onclick="return confirm('Remove this range?');"
+                                aria-label="remove"
+                            ></a>
+                            <div class="timeline-edge start-0" data-edge="start"></div>
+                            <div class="timeline-edge end-0" data-edge="end"></div>
                         </div>
                     <?php endforeach; ?>
+                    <div class="timeline-cursor d-none"><span class="badge text-bg-dark position-absolute m-1"></span></div>
                 </div>
                 <div class="dropdown">
                     <button

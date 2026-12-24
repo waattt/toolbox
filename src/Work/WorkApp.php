@@ -45,6 +45,24 @@ class WorkApp extends App
         return $workday;
     }
 
+    public function saveRange(
+        Profile $profile,
+        ?\DateTimeInterface $originalStart,
+        \DateTimeInterface $start,
+        ?\DateTimeInterface $end
+    ): Workday {
+        $workday = $this->checkinService->saveRange($profile, $originalStart, $start, $end);
+        $this->saveProfile($profile);
+        return $workday;
+    }
+
+    public function removeRange(Profile $profile, \DateTimeInterface $start): Workday
+    {
+        $workday = $this->checkinService->removeRange($profile, $start);
+        $this->saveProfile($profile);
+        return $workday;
+    }
+
     public function updateSettings(Profile $profile, array $parameters): void
     {
         $workSettings = $profile->getWorkSettings();

@@ -17,6 +17,8 @@ $start = ($_GET['start'] ?? '');
 $start = (\DateTimeImmutable::createFromFormat('Ymd H:i', sprintf('%s %s', $date, $start), $profile->getTimezone()) ?: null);
 $end = ($_GET['end'] ?? '');
 $end = (\DateTimeImmutable::createFromFormat('Ymd H:i', sprintf('%s %s', $date, $end), $profile->getTimezone()) ?: null);
+$originalStart = ($_GET['originalStart'] ?? '');
+$originalStart = (\DateTimeImmutable::createFromFormat('Ymd H:i', sprintf('%s %s', $date, $originalStart), $profile->getTimezone()) ?: null);
 $date = \DateTimeImmutable::createFromFormat('Ymd', $date, $profile->getTimezone());
 $rangeType = \Villermen\Toolbox\Work\WorkrangeType::tryFrom((int)$_GET['type']) ?? \Villermen\Toolbox\Work\WorkrangeType::WORK;
 
@@ -44,6 +46,20 @@ if ($action === 'checkin') {
         $workday = $app->addCheckin($profile, $start, $allowAutoBreak);
         $workday = $app->addCheckin($profile, $end, $allowAutoBreak);
         $app->addFlashMessage('success', sprintf('Added range for %s.', $workday->getDate()->format('j-n-Y')));
+    } catch (\InvalidArgumentException $exception) {
+        $app->addFlashMessage('danger', $exception->getMessage());
+    }
+} elseif ($action === 'saveRange' && $start) {
+    try {
+        $workday = $app->saveRange($profile, $originalStart, $start, $end);
+        $app->addFlashMessage('success', sprintf('Saved range for %s.', $workday->getDate()->format('j-n-Y')));
+    } catch (\InvalidArgumentException $exception) {
+        $app->addFlashMessage('danger', $exception->getMessage());
+    }
+} elseif ($action === 'removeRange' && $start) {
+    try {
+        $workday = $app->removeRange($profile, $start);
+        $app->addFlashMessage('success', sprintf('Removed range for %s.', $workday->getDate()->format('j-n-Y')));
     } catch (\InvalidArgumentException $exception) {
         $app->addFlashMessage('danger', $exception->getMessage());
     }
