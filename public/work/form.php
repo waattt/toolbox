@@ -67,6 +67,15 @@ if ($action === 'checkin') {
     } catch (\InvalidArgumentException $exception) {
         $app->addFlashMessage('danger', $exception->getMessage());
     }
+} elseif ($action === 'createMcpToken') {
+    $app->addFlashMessage('success', sprintf(
+        'Connect Claude Code with the following command. The token will not be shown again. claude mcp add --scope user --transport http toolbox %s --header "X-Toolbox-Token: %s"',
+        $app->createUrl('work/mcp.php'),
+        $app->createMcpToken($profile)
+    ));
+} elseif ($action === 'revokeMcpToken') {
+    $app->revokeMcpToken($profile);
+    $app->addFlashMessage('success', 'MCP token revoked.');
 } else {
     $app->addFlashMessage('danger', 'Invalid action specified.');
 }

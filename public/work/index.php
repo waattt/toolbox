@@ -214,6 +214,19 @@ if ($profile) {
                 <input type="text" id="schedule" name="schedule" class="form-control form-control-sm" value="<?= implode(',', $profile->getWorkSettings()->getSchedule()); ?>" />
             </div>
         </div>
+        <div class="row mb-2">
+            <label class="col-4 col-sm-3 form-label">MCP token</label>
+            <div class="col-8 col-sm-5">
+                <a href="<?= $app->createUrl('work/form.php', [
+                    'action' => 'createMcpToken',
+                ]); ?>"><?= ($profile->getMcpTokenHash() ? 'Replace' : 'Create'); ?></a>
+                <?php if ($profile->getMcpTokenHash()): ?>
+                    <a class="ms-2" href="<?= $app->createUrl('work/form.php', [
+                        'action' => 'revokeMcpToken',
+                    ]); ?>">Revoke</a>
+                <?php endif; ?>
+            </div>
+        </div>
         <div class="row mb-4 gy-2">
             <label class="col-4 col-sm-3 form-label">Timezone</label>
             <div class="col-8 col-sm-5">

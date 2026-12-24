@@ -21,6 +21,7 @@ class ProfileService
         $profile = new Profile(
             $profileId,
             $data['auth'] ?? null,
+            $data['mcpTokenHash'] ?? null,
         );
 
         if (isset($data['work'])) {
@@ -88,6 +89,7 @@ class ProfileService
 
         $data = [
             'auth' => $profile->getAuth(),
+            'mcpTokenHash' => $profile->getMcpTokenHash(),
             'workdays' => (object)$workdays,
             'work' => [
                 'autoBreakEnabled' => $profile->getWorkSettings()->isAutoBreakEnabled(),
