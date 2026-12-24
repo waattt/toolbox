@@ -90,6 +90,37 @@ class CheckinService
         return $workday;
     }
 
+    /**
+     * Adds a range exactly as given or replaces the one that starts at $originalStart.
+     */
+    public function saveRange(
+        Profile $profile,
+        ?\DateTimeInterface $originalStart,
+        \DateTimeInterface $start,
+        ?\DateTimeInterface $end
+    ): Workday {
+        $workday = $profile->getOrCreateWorkday($start);
+        $originalRange = ($originalStart ? $workday->getRangeStartingAt($originalStart) : null);
+        $type = ($originalRange?->getType() ?? WorkrangeType::WORK);
+        $end = ($end ?? $originalRange?->getEnd());
+        Assert::true(!$end || $start < $end, 'Range must start before it ends.');
+
+        $ranges = array_filter($workday->getRanges(), fn (Workrange $range): bool => $range !== $originalRange);
+        $workday->setRanges([...$ranges, new Workrange($type, $start, $end)]);
+        return $workday;
+    }
+
+    public function removeRange(Profile $profile, \DateTimeInterface $start): Workday
+    {
+        $workday = $profile->getOrCreateWorkday($start);
+        $removedRange = $workday->getRangeStartingAt($start);
+        $workday->setRanges(array_filter(
+            $workday->getRanges(),
+            fn (Workrange $range): bool => $range !== $removedRange
+        ));
+        return $workday;
+    }
+
     public function addFullDay(Profile $profile, \DateTimeInterface $date, WorkrangeType $type): Workday
     {
         $scheduleHours = $profile->getWorkSettings()->getSchedule()[(int)$date->format('N') - 1];

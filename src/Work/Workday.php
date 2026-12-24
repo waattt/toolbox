@@ -46,6 +46,22 @@ class Workday
         ));
     }
 
+    /**
+     * @param Workrange[] $ranges
+     */
+    public function setRanges(array $ranges): void
+    {
+        // Sort first because nothing can be added after an incomplete range.
+        usort($ranges, fn (Workrange $range1, Workrange $range2): int => (
+            $range1->getStart() <=> $range2->getStart()
+        ));
+
+        $this->clear();
+        foreach ($ranges as $range) {
+            $this->addRange($range);
+        }
+    }
+
     public function finishRange(\DateTimeInterface $end): void
     {
         $incompleteRange = $this->getIncompleteRange();
@@ -78,6 +94,17 @@ class Workday
         }
 
         return null;
+    }
+
+    public function getRangeStartingAt(\DateTimeInterface $start): Workrange
+    {
+        foreach ($this->getRanges() as $range) {
+            if ($range->getStart()->format('H:i') === $start->format('H:i')) {
+                return $range;
+            }
+        }
+
+        throw new \InvalidArgumentException('Range does not exist.');
     }
 
     public function clear(): void
